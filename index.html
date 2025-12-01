@@ -14,9 +14,16 @@
         }
     </style>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-    <div id="app" class="p-4"></div>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex flex-col">
+    <div id="app" class="p-4 flex-grow"></div>
 
+    <footer class="text-center py-6 text-gray-500 text-sm font-semibold">
+        &copy; <span id="copyright-year"></span> ABOFERAS
+    </footer>
+    <script>
+        // تحديث السنة تلقائياً
+        document.getElementById('copyright-year').textContent = new Date().getFullYear();
+    </script>
     <script>
         const app = {
             language: 'ar',
@@ -253,7 +260,6 @@
                 
                 document.getElementById('app').innerHTML = `
                     <div class="max-w-5xl mx-auto" dir="${dir}">
-                        <!-- Header -->
                         <div class="bg-white rounded-2xl shadow-xl p-8 mb-6">
                             <div class="flex items-center justify-between mb-4 flex-wrap gap-4">
                                 <div class="flex items-center gap-3">
@@ -273,7 +279,6 @@
                         </div>
 
                         <div class="grid md:grid-cols-2 gap-6">
-                            <!-- Form Section -->
                             <div class="bg-white rounded-2xl shadow-xl p-6">
                                 <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
                                     <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -337,7 +342,6 @@
                                 </div>
                             </div>
 
-                            <!-- Citations List -->
                             <div class="bg-white rounded-2xl shadow-xl p-6">
                                 <div class="flex items-center justify-between mb-4">
                                     <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
