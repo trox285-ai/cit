@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أداة توثيق المراجع بنظام APA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        [dir="rtl"] {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        [dir="ltr"] {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div id="app" class="p-4"></div>
+
+    <script>
+        const app = {
+            language: 'ar',
+            citationType: 'book',
+            citations: [],
+            formData: {
+                authors: '',
+                year: '',
+                title: '',
+                publisher: '',
+                edition: '',
+                journalName: '',
+                volume: '',
+                issue: '',
+                pages: '',
+                doi: '',
+                url: '',
+                websiteName: '',
+                date: ''
+            },
+            labels: {
+                ar: {
+                    title: 'أداة توثيق المراجع بنظام APA',
+                    subtitle: 'أنشئ مراجعك العلمية بصيغة APA السابعة',
+                    language: 'اللغة',
+                    citationType: 'نوع المرجع',
+                    book: 'كتاب',
+                    article: 'مقال علمي',
+                    website: 'موقع إلكتروني',
+                    authors: 'المؤلفون (مفصولون بفواصل)',
+                    authorsPlaceholder: 'مثال: أحمد محمد, سارة علي',
+                    year: 'سنة النشر',
+                    bookTitle: 'عنوان الكتاب',
+                    articleTitle: 'عنوان المقال',
+                    websiteTitle: 'عنوان الصفحة',
+                    publisher: 'دار النشر',
+                    edition: 'الطبعة (اختياري)',
+                    journalName: 'اسم المجلة',
+                    volume: 'المجلد',
+                    issue: 'العدد',
+                    pages: 'الصفحات (مثال: 10-25)',
+                    doi: 'DOI (اختياري)',
+                    url: 'رابط URL',
+                    websiteName: 'اسم الموقع',
+                    date: 'التاريخ الكامل (اختياري)',
+                    generate: 'إنشاء التوثيق',
+                    clear: 'مسح الحقول',
+                    yourCitations: 'قائمة المراجع',
+                    noCitations: 'لم تقم بإضافة أي مراجع بعد',
+                    copy: 'نسخ',
+                    delete: 'حذف',
+                    copied: 'تم النسخ!',
+                    copyAll: 'نسخ الكل',
+                    fillExample: 'ملء مثال'
+                },
+                en: {
+                    title: 'APA Citation Generator',
+                    subtitle: 'Create your scientific references in APA 7th edition format',
+                    language: 'Language',
+                    citationType: 'Citation Type',
+                    book: 'Book',
+                    article: 'Journal Article',
+                    website: 'Website',
+                    authors: 'Authors (comma separated)',
+                    authorsPlaceholder: 'Example: Smith, J., Doe, A.',
+                    year: 'Year',
+                    bookTitle: 'Book Title',
+                    articleTitle: 'Article Title',
+                    websiteTitle: 'Page Title',
+                    publisher: 'Publisher',
+                    edition: 'Edition (optional)',
+                    journalName: 'Journal Name',
+                    volume: 'Volume',
+                    issue: 'Issue',
+                    pages: 'Pages (e.g., 10-25)',
+                    doi: 'DOI (optional)',
+                    url: 'URL',
+                    websiteName: 'Website Name',
+                    date: 'Full Date (optional)',
+                    generate: 'Generate Citation',
+                    clear: 'Clear Form',
+                    yourCitations: 'Your Citations',
+                    noCitations: 'No citations added yet',
+                    copy: 'Copy',
+                    delete: 'Delete',
+                    copied: 'Copied!',
+                    copyAll: 'Copy All',
+                    fillExample: 'Fill Example'
+                }
+            },
+
+            formatAuthors(authorsString) {
+                const authors = authorsString.split(',').map(a => a.trim()).filter(a => a);
+                if (authors.length === 0) return '';
+                if (authors.length === 1) return authors[0];
+                if (authors.length === 2) return `${authors[0]}, & ${authors[1]}`;
+                return authors.slice(0, -1).join(', ') + `, & ${authors[authors.length - 1]}`;
+            },
+
+            generateCitation() {
+                let citation = '';
+                const authors = this.formatAuthors(this.formData.authors);
+                const t = this.labels[this.language];
+                
+                if (!authors || !this.formData.year) {
+                    alert(this.language === 'ar' ? 'الرجاء إدخال المؤلفين وسنة النشر على الأقل' : 'Please enter authors and year at minimum');
+                    return;
+                }
+
+                if (this.citationType === 'book') {
+                    citation = `${authors} (${this.formData.year}). <i>${this.formData.title}</i>`;
+                    if (this.formData.edition) citation += ` (${this.formData.edition})`;
+                    if (this.formData.publisher) citation += `. ${this.formData.publisher}`;
+                    citation += '.';
+                } else if (this.citationType === 'article') {
+                    citation = `${authors} (${this.formData.year}). ${this.formData.title}. <i>${this.formData.journalName}</i>`;
+                    if (this.formData.volume) {
+                        citation += `, ${this.formData.volume}`;
+                        if (this.formData.issue) citation += `(${this.formData.issue})`;
+                    }
+                    if (this.formData.pages) citation += `, ${this.formData.pages}`;
+                    citation += '.';
+                    if (this.formData.doi) citation += ` https://doi.org/${this.formData.doi}`;
+                } else if (this.citationType === 'website') {
+                    let dateStr = this.formData.year;
+                    if (this.formData.date) dateStr = this.formData.date;
+                    citation = `${authors} (${dateStr}). <i>${this.formData.title}</i>`;
+                    if (this.formData.websiteName) citation += `. ${this.formData.websiteName}`;
+                    if (this.formData.url) citation += `. ${this.formData.url}`;
+                    citation += '.';
+                }
+
+                this.citations.push(citation);
+                this.clearForm();
+                this.render();
+            },
+
+            clearForm() {
+                this.formData = {
+                    authors: '',
+                    year: '',
+                    title: '',
+                    publisher: '',
+                    edition: '',
+                    journalName: '',
+                    volume: '',
+                    issue: '',
+                    pages: '',
+                    doi: '',
+                    url: '',
+                    websiteName: '',
+                    date: ''
+                };
+                this.render();
+            },
+
+            fillExample() {
+                if (this.citationType === 'book') {
+                    this.formData = {
+                        authors: this.language === 'ar' ? 'كوفي, س. ر.' : 'Covey, S. R.',
+                        year: '1989',
+                        title: this.language === 'ar' ? 'العادات السبع للناس الأكثر فعالية' : 'The 7 habits of highly effective people',
+                        publisher: this.language === 'ar' ? 'سايمون وشوستر' : 'Simon & Schuster',
+                        edition: '',
+                        journalName: '',
+                        volume: '',
+                        issue: '',
+                        pages: '',
+                        doi: '',
+                        url: '',
+                        websiteName: '',
+                        date: ''
+                    };
+                } else if (this.citationType === 'article') {
+                    this.formData = {
+                        authors: this.language === 'ar' ? 'أحمد, م., سارة, ع.' : 'Smith, J., Doe, A.',
+                        year: '2023',
+                        title: this.language === 'ar' ? 'أثر التكنولوجيا على التعليم' : 'The impact of technology on education',
+                        publisher: '',
+                        edition: '',
+                        journalName: this.language === 'ar' ? 'مجلة التربية الحديثة' : 'Journal of Modern Education',
+                        volume: '15',
+                        issue: '3',
+                        pages: '45-67',
+                        doi: '10.1234/jme.2023.15.3.45',
+                        url: '',
+                        websiteName: '',
+                        date: ''
+                    };
+                } else if (this.citationType === 'website') {
+                    this.formData = {
+                        authors: this.language === 'ar' ? 'محمد, أ.' : 'Johnson, M.',
+                        year: '2024',
+                        title: this.language === 'ar' ? 'مستقبل الذكاء الاصطناعي' : 'The future of artificial intelligence',
+                        publisher: '',
+                        edition: '',
+                        journalName: '',
+                        volume: '',
+                        issue: '',
+                        pages: '',
+                        doi: '',
+                        url: 'https://example.com/ai-future',
+                        websiteName: this.language === 'ar' ? 'موقع التقنية' : 'Tech Website',
+                        date: this.language === 'ar' ? '2024، 15 مارس' : '2024, March 15'
+                    };
+                }
+                this.render();
+            },
+
+            copyCitation(citation, button) {
+                const textOnly = citation.replace(/<\/?i>/g, '');
+                navigator.clipboard.writeText(textOnly);
+                const originalText = button.innerHTML;
+                button.innerHTML = this.language === 'ar' ? '✓ تم النسخ' : '✓ Copied';
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                }, 2000);
+            },
+
+            copyAllCitations() {
+                const allText = this.citations.map(c => c.replace(/<\/?i>/g, '')).join('\n\n');
+                navigator.clipboard.writeText(allText);
+                alert(this.labels[this.language].copied);
+            },
+
+            deleteCitation(index) {
+                this.citations.splice(index, 1);
+                this.render();
+            },
+
+            render() {
+                const t = this.labels[this.language];
+                const dir = this.language === 'ar' ? 'rtl' : 'ltr';
+                
+                document.getElementById('app').innerHTML = `
+                    <div class="max-w-5xl mx-auto" dir="${dir}">
+                        <!-- Header -->
+                        <div class="bg-white rounded-2xl shadow-xl p-8 mb-6">
+                            <div class="flex items-center justify-between mb-4 flex-wrap gap-4">
+                                <div class="flex items-center gap-3">
+                                    <svg class="w-10 h-10 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                                    </svg>
+                                    <div>
+                                        <h1 class="text-3xl font-bold text-gray-800">${t.title}</h1>
+                                        <p class="text-gray-600 mt-1">${t.subtitle}</p>
+                                    </div>
+                                </div>
+                                <select id="languageSelect" class="px-4 py-2 border-2 border-indigo-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="ar" ${this.language === 'ar' ? 'selected' : ''}>العربية</option>
+                                    <option value="en" ${this.language === 'en' ? 'selected' : ''}>English</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <!-- Form Section -->
+                            <div class="bg-white rounded-2xl shadow-xl p-6">
+                                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                                    <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                    </svg>
+                                    ${t.citationType}
+                                </h2>
+                                
+                                <div class="space-y-4">
+                                    <div class="flex gap-2">
+                                        <button onclick="app.setCitationType('book')" class="flex-1 py-2 px-4 rounded-lg font-medium transition-all ${this.citationType === 'book' ? 'bg-indigo-600 text-white shadow-lg' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}">
+                                            ${t.book}
+                                        </button>
+                                        <button onclick="app.setCitationType('article')" class="flex-1 py-2 px-4 rounded-lg font-medium transition-all ${this.citationType === 'article' ? 'bg-indigo-600 text-white shadow-lg' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}">
+                                            ${t.article}
+                                        </button>
+                                        <button onclick="app.setCitationType('website')" class="flex-1 py-2 px-4 rounded-lg font-medium transition-all ${this.citationType === 'website' ? 'bg-indigo-600 text-white shadow-lg' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}">
+                                            ${t.website}
+                                        </button>
+                                    </div>
+
+                                    <button onclick="app.fillExample()" class="w-full py-2 px-4 bg-green-100 text-green-700 rounded-lg font-medium hover:bg-green-200 transition-all">
+                                        ${t.fillExample}
+                                    </button>
+
+                                    <input type="text" id="authors" placeholder="${t.authorsPlaceholder}" value="${this.formData.authors}" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    
+                                    <input type="text" id="year" placeholder="${t.year}" value="${this.formData.year}" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    
+                                    <input type="text" id="title" placeholder="${this.citationType === 'book' ? t.bookTitle : this.citationType === 'article' ? t.articleTitle : t.websiteTitle}" value="${this.formData.title}" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+
+                                    ${this.citationType === 'book' ? `
+                                        <input type="text" id="edition" placeholder="${t.edition}" value="${this.formData.edition}" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="publisher" placeholder="${t.publisher}" value="${this.formData.publisher}" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    ` : ''}
+
+                                    ${this.citationType === 'article' ? `
+                                        <input type="text" id="journalName" placeholder="${t.journalName}" value="${this.formData.journalName}" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <div class="grid grid-cols-3 gap-2">
+                                            <input type="text" id="volume" placeholder="${t.volume}" value="${this.formData.volume}" class="px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                            <input type="text" id="issue" placeholder="${t.issue}" value="${this.formData.issue}" class="px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                            <input type="text" id="pages" placeholder="${t.pages}" value="${this.formData.pages}" class="px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                        </div>
+                                        <input type="text" id="doi" placeholder="${t.doi}" value="${this.formData.doi}" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    ` : ''}
+
+                                    ${this.citationType === 'website' ? `
+                                        <input type="text" id="date" placeholder="${t.date}" value="${this.formData.date}" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="websiteName" placeholder="${t.websiteName}" value="${this.formData.websiteName}" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <input type="text" id="url" placeholder="${t.url}" value="${this.formData.url}" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    ` : ''}
+
+                                    <div class="flex gap-2">
+                                        <button onclick="app.generateCitation()" class="flex-1 bg-indigo-600 text-white py-3 px-6 rounded-lg font-bold hover:bg-indigo-700 transition-all shadow-lg">
+                                            ${t.generate}
+                                        </button>
+                                        <button onclick="app.clearForm()" class="bg-gray-200 text-gray-700 py-3 px-6 rounded-lg font-bold hover:bg-gray-300 transition-all">
+                                            ${t.clear}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Citations List -->
+                            <div class="bg-white rounded-2xl shadow-xl p-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                                        <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                        </svg>
+                                        ${t.yourCitations}
+                                    </h2>
+                                    ${this.citations.length > 0 ? `
+                                        <button onclick="app.copyAllCitations()" class="text-sm bg-indigo-100 text-indigo-700 px-3 py-1 rounded-lg hover:bg-indigo-200 transition-all">
+                                            ${t.copyAll}
+                                        </button>
+                                    ` : ''}
+                                </div>
+
+                                <div class="space-y-3 max-h-[600px] overflow-y-auto">
+                                    ${this.citations.length === 0 ? `
+                                        <div class="text-center py-12 text-gray-400">
+                                            <svg class="w-16 h-16 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                            </svg>
+                                            <p>${t.noCitations}</p>
+                                        </div>
+                                    ` : this.citations.map((citation, index) => `
+                                        <div class="bg-gray-50 p-4 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition-all">
+                                            <p class="text-gray-800 mb-3 leading-relaxed">${citation}</p>
+                                            <div class="flex gap-2">
+                                                <button onclick="app.copyCitation('${citation.replace(/'/g, "\\'")}', this)" class="flex items-center gap-1 text-sm bg-indigo-600 text-white px-3 py-1 rounded-lg hover:bg-indigo-700 transition-all">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                                    </svg>
+                                                    ${t.copy}
+                                                </button>
+                                                <button onclick="app.deleteCitation(${index})" class="flex items-center gap-1 text-sm bg-red-100 text-red-700 px-3 py-1 rounded-lg hover:bg-red-200 transition-all">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                    </svg>
+                                                    ${t.delete}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                this.attachEventListeners();
+            },
+
+            attachEventListeners() {
+                const fields = ['authors', 'year', 'title', 'publisher', 'edition', 'journalName', 'volume', 'issue', 'pages', 'doi', 'url', 'websiteName', 'date'];
+                fields.forEach(field => {
+                    const el = document.getElementById(field);
+                    if (el) {
+                        el.addEventListener('input', (e) => {
+                            this.formData[field] = e.target.value;
+                        });
+                    }
+                });
+
+                document.getElementById('languageSelect').addEventListener('change', (e) => {
+                    this.language = e.target.value;
+                    this.render();
+                });
+            },
+
+            setCitationType(type) {
+                this.citationType = type;
+                this.render();
+            }
+        };
+
+        // Initialize
+        app.render();
+    </script>
+</body>
+</html>
